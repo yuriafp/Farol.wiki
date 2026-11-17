@@ -62,7 +62,7 @@ The Claude Code plugin calls `dotnet_check` with `format=hook` and `edited` set 
 - **New errors**: `{"decision": "block", "reason": ...}`, with the errors in the reason.
 - **New warnings**: `additionalContext` with the warnings.
 - **Clean edit**: `{}`.
-- **Workspace still loading**: the hook never waits for the load. Its answer is `additionalContext` saying the workspace is still loading and that the edit is checked once the load is done, in the answer to the next edit (or by calling `dotnet_check`). The edit is not lost (AC-48).
+- **Workspace still loading**: the hook waits for the load only until the load has run for `Farol:HookLoadWaitSeconds` (default 20 s, at most 30 s, `0` never waits) since its start (AC-49); a load done by then gets the usual answer, and a load that failed is named as added context. Otherwise its answer is `additionalContext` saying the workspace is still loading and that the edit is checked once the load is done, in the answer to the next edit (or by calling `dotnet_check`). The edit is not lost (AC-48).
 - **Edits that are not Farol's to check**: a file that is not C# or VB, or a path outside the trusted directories, is passed over with `{}` before any solution is picked.
 - **No solution can be picked** (`workspace_ambiguous` or `workspace_not_found`; see AC-44 on the Workspaces and Loading page): the first such answer in a server process is `additionalContext` that says Farol could not tell which solution the file belongs to and how to name one (`dotnet_workspace` with `action='load'` and `workspace` set to it); later ones are `{}`. Claude Code never shows an agent a hook's error, which is why the explanation goes in the context. The failure is still recorded in the usage log with its error code.
 

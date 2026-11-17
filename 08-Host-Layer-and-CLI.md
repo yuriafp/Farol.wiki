@@ -57,6 +57,7 @@ Configuration settings cascade in the following order of precedence (highest to 
 | `Farol:TrustedPaths` | `--Farol:TrustedPaths:0 <dir>` | None | Additional directories authorized for loading, reading, and writing. |
 | `Farol:BuildTimeoutMinutes`| `--Farol:BuildTimeoutMinutes <n>` | `15` | Maximum build duration before killing the entire process tree. |
 | `Farol:TestTimeoutMinutes` | `--Farol:TestTimeoutMinutes <n>` | `20` | Maximum test execution duration per project. |
+| `Farol:HookLoadWaitSeconds` | `--Farol:HookLoadWaitSeconds <n>` | `20` | How long, from the start of a workspace load, the edit hook waits for the load before it answers with a note (AC-49). At most 30; `0` never waits. |
 | (Command) | `--help`, `-h`, `-?`, `/?` | — | Prints version and command-line options to stdout, then exits without starting the server. |
 | (Command) | `--usage-report [--days N]` | — | Sums up the usage log of the last N days (default 14) as plain text, then exits. |
 
@@ -100,7 +101,7 @@ Farol usage report: 2026-10-09 to 2026-10-22 (14 days), from C:\Users\<you>\AppD
 It stays on this machine unless you share it.
 
 days with use: 9 (10-09, 10-10, ...)
-sessions: 23, Farol 0.1.0 (23)
+sessions: 23, Farol 0.1.1 (23)
 clients: claude-code 2.1.286 (20), Visual Studio 18.0 (3)
 tool calls: 1240, errors: 41 (3.3%), cancelled: 2, cut by the token budget: 17
 

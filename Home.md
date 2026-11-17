@@ -95,7 +95,7 @@ In `.mcp.json`:
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes"]
     }
   }
 }

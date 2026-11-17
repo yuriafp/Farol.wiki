@@ -53,7 +53,7 @@ A second entry does the same for `Edit(**/*.vb)`.
 - **Edits Farol does not check**: the hook fires for every edit, so Farol first passes over files that are not C# or VB and paths outside the trusted directories, answering `{}`.
 - **Its Own Solution (AC-44)**: the hook passes no `workspace`. In a root that holds no single solution (for example a folder of repositories), Farol uses the workspace in use whose folder holds the edited file, else the solution nearest above it, so each edit is checked against its own solution.
 - **When No Solution Can Be Picked**: Claude Code never shows an agent a hook's error, so Farol's first answer in a server process says, as added context, that it cannot tell which solution the file belongs to and how to name one (`dotnet_workspace` with `action='load'` and `workspace` set to the solution). Later answers are `{}`.
-- **During a Load (AC-48)**: the hook never waits for the workspace to load. While it loads, the answer is added context saying the edit is checked once the load is done, in the answer to the next edit. The edit is kept out of the load's baseline, so the first check after the load lists all of the file's errors and warnings as new.
+- **During a Load (AC-48, AC-49)**: the hook waits for the load only until it has run for `Farol:HookLoadWaitSeconds` (default 20 s) since its start, so later edits during the same load are not held. If the load is still running then, the answer is added context saying the edit is checked once the load is done, in the answer to the next edit. The edit is kept out of the load's baseline, so the first check after the load lists all of the file's errors and warnings as new.
 
 ### The Modernization Skill (`SKILL.md`)
 Claude Code automatically activates the `farol` skill when tasked with modernizing legacy .NET Framework applications. It instructs the agent to execute tools in the proper sequence:
@@ -77,7 +77,7 @@ Add Farol to `.mcp.json` next to your solution (or globally in `%USERPROFILE%\.m
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes"]
     }
   }
 }
@@ -98,7 +98,7 @@ Because Antigravity may launch MCP servers from its own installation directory r
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
+      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
     }
   }
 }
@@ -120,7 +120,7 @@ Configure Farol in `.vscode/mcp.json` within your workspace:
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes"]
     }
   }
 }
@@ -141,11 +141,11 @@ Farol is packaged as a framework-dependent .NET tool and published to nuget.org:
 #### On-Demand Execution via `dnx` (Recommended)
 Requires .NET 10 SDK:
 ```bash
-dotnet dnx Farol.Mcp@0.1.0 --yes
+dotnet dnx Farol.Mcp@0.1.1 --yes
 ```
 Pass Farol-specific arguments after `--`:
 ```bash
-dotnet dnx Farol.Mcp@0.1.0 --yes -- --read-only --offline
+dotnet dnx Farol.Mcp@0.1.1 --yes -- --read-only --offline
 ```
 
 #### Global .NET Tool Installation
