@@ -1,6 +1,6 @@
 # Layer: Farol.Tools & MCP Contract
 
-`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 18 MCP tools and 4 MCP prompts, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
+`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 23 MCP tools and 4 MCP prompts, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
 
 ---
 
@@ -12,7 +12,8 @@
 - **Path Standards**: Paths in arguments and responses are relative to the root Farol runs in and use forward slashes (`/`). An argument may also be relative to the workspace's folder (AC-42); a response path outside the root, under `Farol:TrustedPaths`, is written in full.
 - **Tool Annotations**:
   - `readOnlyHint: true`: Tools that do not modify files or execute arbitrary code.
-  - `destructiveHint: true`: `dotnet_code_actions` and `dotnet_migration_plan` are annotated destructive because they can write (`apply=true`, `write=true`); a preview writes nothing.
+  - `destructiveHint: true`: `dotnet_code_actions`, `dotnet_migration_plan` and `dotnet_convert_project` are annotated destructive because they can write (`apply=true`, `write=true`); a preview writes nothing. The four refactoring tools write only with `apply=true` and are neither read-only nor destructive.
+- **Structured Output**: Every tool declares an `outputSchema` and returns `structuredContent` built from the same results as its text. Schemas are part of the `mcp-surface.json` snapshot: adding a field is compatible, removing or renaming one needs a new major version.
   - `openWorldHint: true`: Tools that query external feeds (`packages`, `package_api`).
   - `dotnet_build` and `dotnet_test` are neither read-only nor destructive: they run the build and tests, and are refused under `--read-only`.
 
@@ -116,6 +117,7 @@ Evaluates compiler diagnostics introduced by agent edits, suppressing pre-existi
   - `includeExisting` (*bool*, optional): If true, lists pre-existing baseline diagnostics.
   - `format` (*string*, optional): `text` (default), or `hook`: the JSON a Claude Code `PostToolUse` hook returns: the new errors as a blocking reason, new warnings as added context, `{}` when the edits are clean, a note while the workspace loads.
   - `edited` (*string*, optional): For editor hooks: the file just edited, read before checking so the answer never lags the edit.
+  - `analyzers` (*bool*, optional): Also run the projects' analyzers (CA/IDE rules, NuGet analyzers) on the edited files (the file or the project's files with `scope=file|project`), as the build reports them. Default: `Farol:CheckAnalyzers`.
 - **Output**: Newly introduced compiler errors and warnings with `file:line` locations and descriptions. For a file that changed while the workspace loaded, all of its errors and warnings are listed as new, with a line saying so (AC-48).
 - **Annotations**: `readOnlyHint: true`
 
@@ -131,6 +133,31 @@ Surfaces Visual Studio lightbulb quick-fixes and refactorings.
 - **Annotations**: `destructiveHint: true` (it can write with `apply=true`; a preview writes nothing)
 
 ---
+
+### Refactoring Toolset
+
+Each tool previews a unified diff and writes nothing; `apply=true` writes it atomically (refused under `--read-only`, and with `conflict` when a file changed since the preview) and returns a fresh `dotnet_check`. Details in [Phase 2](11-Phase-2-Refactorings-Analyzers-Loaders-and-Index).
+
+#### `dotnet_rename`
+- **Inputs**: `symbol`, `newName`, `renameFile` (*bool*, optional), `apply`.
+- **Effect**: Renames a type, member, parameter or local in every C# and VB file and in WebForms and XAML markup, with the file named after a type. Refuses a name that clashes or would rebind a reference.
+
+#### `dotnet_change_signature`
+- **Inputs**: `symbol`, `parameters` (the new list: existing parameters by name in their new order, new ones with a type and the value callers pass; a parameter left out is removed), `apply`.
+- **Effect**: Updates the declaration, overrides, implementations and every call site in C# and VB.
+
+#### `dotnet_move_type`
+- **Inputs**: `symbol`, `toNamespace` and/or `toFile`, `apply`.
+- **Effect**: Moves a top-level type, adding the `using`/`Imports` its users need and updating classic project files.
+
+#### `dotnet_extract_method`
+- **Inputs**: `path`, `startLine`, `endLine`, `name`, `apply`.
+- **Effect**: Whole statements into a new method, through Roslyn's extract method, in C# and VB.
+
+#### `dotnet_convert_project`
+- **Inputs**: `project`, `kind` (`sdk_style` | `package_reference`), `apply`.
+- **Effect**: Changes the project file's format, not what it builds; with `apply=true` it restores, reloads and compares files, references, packages and errors before and after.
+- **Annotations**: `destructiveHint: true`
 
 ### Build & Test Toolset
 

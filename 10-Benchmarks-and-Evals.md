@@ -25,6 +25,10 @@ AC-35 of [Spec 001](https://github.com/yuriafp/Farol/blob/main/docs/specs/001-mv
 | **Reference Finding** | `dotnet_find_references`, each symbol of the corpus once (e.g. `IPublishedContent` with about 1,500 uses) | **p95 < 1 s** | **579 ms or less** |
 | **Edit Verification** | `dotnet_check` after an edit, the way the plugin's hook calls it: bodies, new members, a changed interface signature | **p95 < 2 s** | **1.34 s or less** |
 | **Peak Memory** | Peak working set of the Farol process | **< 3 GB** | **1.33 GB or less** |
+| **Check with Analyzers** (AC-59, 0.2.0) | `dotnet_check` with `analyzers=true` after the same edits (the first one untimed, since analyzers load once per session) | **p95 < 4 s** | **2.05 s** (Umbraco), **1.02 s** (DNN) |
+| **Start to First Answer** (AC-53, 0.2.0) | Five new servers on the indexed workspace, each timed from process start to its first `dotnet_find_symbols` answer, which must come from the index | **p95 < 2 s** | **957 ms** (Umbraco), **720 ms** (DNN) |
+
+At 0.2.0 (2026-11-30), the Phase 1 measures on Umbraco / DNN were: symbol queries 32 / 25 ms, references 188 / 250 ms, edit check 948 / 529 ms, peak memory 2.04 / 1.52 GB (the persistent index and the analyzers' shared analyses raised memory, still under the target).
 
 *First measured at 0.1.0-alpha.1 ([release notes](https://github.com/yuriafp/Farol/releases/tag/v0.1.0-alpha.1)). The workflow ([`.github/workflows/benchmarks.yml`](https://github.com/yuriafp/Farol/blob/main/.github/workflows/benchmarks.yml)) runs on every push to `main` that touches `src/`, `benchmarks/`, `Directory.Packages.props` or `Directory.Build.props` (a dependency update, such as Roslyn's, can move the timings), every Monday, and on demand, and fails when a target is missed.*
 
@@ -76,6 +80,20 @@ Tokens per task:
 - **Success**: Farol outperformed the baseline by **+31 percentage points** (59% vs 28%), three times the required +10 points.
 - **Tokens**: Farol used **32% fewer tokens** per task, beating the 20% reduction target.
 - **By repository**: the gain came from DNN Platform, where Farol succeeded in **83%** of runs (40/48) against **27%** (13/48) for grep + build. On Umbraco CMS both arms mostly failed (20% vs 10%), and the Farol arm used its tools in only 3 of 30 runs; on the legacy fixture grep + build did better (75% vs 58%).
+
+---
+
+### Phase 2 round: Claude Haiku 5.5 ([report](https://github.com/yuriafp/Farol/blob/main/evals/results/2026-11-25-phase2-haiku.md))
+
+Spec 002 asked for a round with the new tools against grep + build, not for a margin. Seven tasks where a Phase 2 tool fits (a parameter through every caller, an SDK-style conversion, packages.config to PackageReference, a rename, a type moved, a method extracted, a null guard under the analyzer rules) × 2 arms × 3 runs: 42 runs, all valid.
+
+| | Farol | grep + build |
+|---|---:|---:|
+| Success rate | 100% (21/21) | 100% (21/21) |
+| Tokens per task | 254k | 317k (−20% for Farol) |
+| Minutes per task | 0.7 | 0.9 |
+
+On the fixtures these tasks are within reach of grep + build for this model, so the round measured cost. The migrations saved the most (−39% and −33% tokens). The agent did not call the refactoring tools on its own, even in the tasks made for them; making them the first choice is a candidate for the next phase.
 
 ---
 

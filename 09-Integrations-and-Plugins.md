@@ -77,13 +77,13 @@ Add Farol to `.mcp.json` next to your solution (or globally in `%USERPROFILE%\.m
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes"]
     }
   }
 }
 ```
 
-Once configured, GitHub Copilot Chat in Agent Mode gets Farol's 18 tools.
+Once configured, GitHub Copilot Chat in Agent Mode gets Farol's 23 tools.
 
 ---
 
@@ -98,7 +98,7 @@ Because Antigravity may launch MCP servers from its own installation directory r
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
+      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
     }
   }
 }
@@ -120,7 +120,7 @@ Configure Farol in `.vscode/mcp.json` within your workspace:
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.1.1", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes"]
     }
   }
 }
@@ -141,11 +141,11 @@ Farol is packaged as a framework-dependent .NET tool and published to nuget.org:
 #### On-Demand Execution via `dnx` (Recommended)
 Requires .NET 10 SDK:
 ```bash
-dotnet dnx Farol.Mcp@0.1.1 --yes
+dotnet dnx Farol.Mcp@0.2.0 --yes
 ```
 Pass Farol-specific arguments after `--`:
 ```bash
-dotnet dnx Farol.Mcp@0.1.1 --yes -- --read-only --offline
+dotnet dnx Farol.Mcp@0.2.0 --yes -- --read-only --offline
 ```
 
 #### Global .NET Tool Installation
@@ -159,3 +159,7 @@ dotnet tool update --global Farol.Mcp
 # Run
 farol --read-only
 ```
+
+## 6. MCP Registry
+
+Farol is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.yuriafp/farol`, from 0.2.0 on. The [`server.json`](https://github.com/yuriafp/Farol/blob/main/src/Farol.Host/.mcp/server.json) points at the `Farol.Mcp` NuGet package, whose README carries the `mcp-name` line the Registry verifies. The [`registry.yml`](https://github.com/yuriafp/Farol/blob/main/.github/workflows/registry.yml) workflow publishes it with GitHub OIDC when a GitHub release is published, retrying while nuget.org indexes the package; run by hand, it only validates.

@@ -58,6 +58,12 @@ Configuration settings cascade in the following order of precedence (highest to 
 | `Farol:BuildTimeoutMinutes`| `--Farol:BuildTimeoutMinutes <n>` | `15` | Maximum build duration before killing the entire process tree. |
 | `Farol:TestTimeoutMinutes` | `--Farol:TestTimeoutMinutes <n>` | `20` | Maximum test execution duration per project. |
 | `Farol:HookLoadWaitSeconds` | `--Farol:HookLoadWaitSeconds <n>` | `20` | How long, from the start of a workspace load, the edit hook waits for the load before it answers with a note (AC-49). At most 30; `0` never waits. |
+| `Farol:Loader` | `--Farol:Loader heuristic` | `auto` | `auto` uses MSBuild when it can evaluate every project and the heuristic loader otherwise; `msbuild` or `heuristic` forces one. |
+| `Farol:Binlog` | `--Farol:Binlog build.binlog` | None | A binary log to load the workspace from when a call names none. |
+| `Farol:Index` | `--Farol:Index false` | `true` | Keep a persistent index of each workspace that answers navigation while the next load runs. |
+| `Farol:IndexDirectory` | `--Farol:IndexDirectory <dir>` | `Farol/index` in local app data | Where indexes go, one folder per workspace; an index unused for 30 days is deleted. |
+| `Farol:CheckAnalyzers` | `--Farol:CheckAnalyzers true` | `false` | Run the projects' analyzers in every `dotnet_check` that does not pass `analyzers`, the edit hook included. |
+| `Farol:AnalyzerTimeoutSeconds` | `--Farol:AnalyzerTimeoutSeconds <n>` | `10` | How long one check's analyzers may run; the answer names the assemblies that did not finish. |
 | (Command) | `--help`, `-h`, `-?`, `/?` | — | Prints version and command-line options to stdout, then exits without starting the server. |
 | (Command) | `--usage-report [--days N]` | — | Sums up the usage log of the last N days (default 14) as plain text, then exits. |
 
@@ -101,7 +107,7 @@ Farol usage report: 2026-10-09 to 2026-10-22 (14 days), from C:\Users\<you>\AppD
 It stays on this machine unless you share it.
 
 days with use: 9 (10-09, 10-10, ...)
-sessions: 23, Farol 0.1.1 (23)
+sessions: 23, Farol 0.2.0 (23)
 clients: claude-code 2.1.286 (20), Visual Studio 18.0 (3)
 tool calls: 1240, errors: 41 (3.3%), cancelled: 2, cut by the token budget: 17
 
