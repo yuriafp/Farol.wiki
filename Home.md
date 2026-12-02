@@ -70,7 +70,7 @@ graph TD
 ```
 
 1. **`Farol.Host`**: The executable entry point. Manages stdio JSON-RPC transport, strictly ensures stdout is reserved for MCP protocol messages, pipes diagnostics to stderr, handles CLI arguments, and manages local privacy-first usage logging.
-2. **`Farol.Tools`**: The MCP interface layer. Implements the 23 tool contracts and 4 prompts, manages input validation, enforces token budgets, and formats responses into dense, LLM-optimized compact text.
+2. **`Farol.Tools`**: The MCP interface layer. Implements the 23 tool contracts, 7 prompts, 3 skill resources and MCP tasks, manages input validation, enforces token budgets, and formats responses into dense, LLM-optimized compact text.
 3. **`Farol.Engine`**: The core domain engine. Manages Roslyn `MSBuildWorkspace` sessions, immutable snapshots, background compilation warmup, diagnostic checks in about a second, markup parsing, package resolution, and legacy modernization analysis.
 4. **`Farol.Core`**: The low-level infrastructure library. Has **zero dependencies on Roslyn or MSBuild**. Manages path sandboxing, boundary security, process execution with tree cleanup, Myers unified diffs, atomic file I/O, and token budgeting.
 
@@ -97,7 +97,7 @@ In `.mcp.json`:
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.3.0", "--yes"]
     }
   }
 }
@@ -135,8 +135,9 @@ Navigate through the in-depth, layer-by-layer technical documentation:
 4. [Layer: Farol.Engine — Navigation & Markup](04-Layer-Farol.Engine-Navigation-and-Markup) — Compiler-accurate symbol search, IOperation classification, WebForms & XAML indexers, and assembly decompilation.
 5. [Layer: Farol.Engine — Verification & Testing](05-Layer-Farol.Engine-Verification-and-Testing) — Diagnostic checks in about a second, baseline fingerprinting, edits made during a load, the hook format, Roslyn lightbulb actions, build runner, and affected test analysis.
 6. [Layer: Farol.Engine — Legacy Modernization & Packages](06-Layer-Farol.Engine-Legacy-and-Packages) — Legacy inventory, config secret masking, target surface portability, migration planning, and NuGet inspection.
-7. [Layer: Farol.Tools & MCP Contract](07-Tools-Layer-and-MCP-Contract) — Detailed specifications, parameters, and examples for all 23 tools and 4 prompts.
+7. [Layer: Farol.Tools & MCP Contract](07-Tools-Layer-and-MCP-Contract) — Detailed specifications, parameters, and examples for all 23 tools, the prompts, the skill resources and MCP tasks.
 8. [Layer: Farol.Host & CLI](08-Host-Layer-and-CLI) — Process lifecycle, stdio communication, configuration precedence, and telemetry reporting.
 9. [Integrations & Plugins](09-Integrations-and-Plugins) — Claude Code, Visual Studio 2026, Copilot, Antigravity, VS Code, and NuGet packaging.
 10. [Benchmarks & Evals](10-Benchmarks-and-Evals) — Performance targets (Umbraco CMS & DNN Platform), empirical eval results (Claude Haiku 4.5, harder task set: +31 points of success, 32% fewer tokens), and the compiler oracle methodology; the Phase 2 targets and eval round.
 11. [Phase 2: Refactorings, Analyzers, Loaders & Index](11-Phase-2-Refactorings-Analyzers-Loaders-and-Index) — The write path and the five refactoring tools, analyzers in `dotnet_check`, the heuristic and binary log loaders, the persistent index, structured output and the MCP Registry.
+12. [Phase 3: MCP Tasks & Skills](12-Phase-3-Tasks-and-Skills) — Build, test, load and convert as MCP tasks, the playbook as three skills served to every client, and the exit results.

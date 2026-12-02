@@ -26,6 +26,8 @@ AC-35 of [Spec 001](https://github.com/yuriafp/Farol/blob/main/docs/specs/001-mv
 | **Edit Verification** | `dotnet_check` after an edit, the way the plugin's hook calls it: bodies, new members, a changed interface signature | **p95 < 2 s** | **1.34 s or less** |
 | **Peak Memory** | Peak working set of the Farol process | **< 3 GB** | **1.33 GB or less** |
 | **Check with Analyzers** (AC-59, 0.2.0) | `dotnet_check` with `analyzers=true` after the same edits (the first one untimed, since analyzers load once per session) | **p95 < 4 s** | **2.05 s** (Umbraco), **1.02 s** (DNN) |
+| **Task Created** (spec 003, 0.3.0) | A `tools/call` with `task` until the task comes back: ten `dotnet_workspace` status tasks and three `dotnet_build` tasks, each cancelled after five reads | **p95 < 200 ms** | **11 ms** (Umbraco), **8 ms** (DNN) |
+| **`tasks/get`** (spec 003, 0.3.0) | Every read of those tasks | **p95 < 50 ms** | **24 ms** (Umbraco), **13 ms** (DNN) |
 | **Start to First Answer** (AC-53, 0.2.0) | Five new servers on the indexed workspace, each timed from process start to its first `dotnet_find_symbols` answer, which must come from the index | **p95 < 2 s** | **957 ms** (Umbraco), **720 ms** (DNN) |
 
 At 0.2.0 (2026-11-30), the Phase 1 measures on Umbraco / DNN were: symbol queries 32 / 25 ms, references 188 / 250 ms, edit check 948 / 529 ms, peak memory 2.04 / 1.52 GB (the persistent index and the analyzers' shared analyses raised memory, still under the target).
@@ -94,6 +96,19 @@ Spec 002 asked for a round with the new tools against grep + build, not for a ma
 | Minutes per task | 0.7 | 0.9 |
 
 On the fixtures these tasks are within reach of grep + build for this model, so the round measured cost. The migrations saved the most (−39% and −33% tokens). The agent did not call the refactoring tools on its own, even in the tasks made for them; making them the first choice is a candidate for the next phase.
+
+### The server without the plugin: Claude Haiku 5.5 ([report](https://github.com/yuriafp/Farol/blob/main/evals/results/2026-12-02-skills-without-plugin-haiku.md))
+
+Spec 003 asked for the Farol arm without the plugin next to the plugin round (AC-85). The new arm `farol-server` runs the same server with no plugin skills and no hook, so an agent finds the skills only as the server's resources and prompts. The round ran the 6 tasks of the refactoring-adoption round, 2 arms, 3 runs each: 36 runs, all valid.
+
+| | With the plugin | Server alone |
+|---|---:|---:|
+| Success rate | 100% (18/18) | 100% (18/18) |
+| Tokens per task | 284k | 284k |
+| Runs using Farol's tools | 13/18 | 11/18 |
+| Runs reading a skill | 0/18 | 0/18 |
+
+Without the plugin, these tasks went just as well. No run read a skill in either arm. On these tasks, the tool choice came from the server instructions and the tool descriptions, which both arms see.
 
 ---
 

@@ -6,7 +6,7 @@ Farol runs in any MCP client. This page covers Claude Code and Visual Studio 202
 
 ## 1. Claude Code Plugin (`plugins/farol`)
 
-The Claude Code plugin provides the richest integration with Farol by pairing the MCP server with an automated post-edit verification hook and a dedicated modernization skill.
+The Claude Code plugin provides the richest integration with Farol by pairing the MCP server with an automated post-edit verification hook and three skills.
 
 ```
 plugins/farol/
@@ -15,8 +15,10 @@ plugins/farol/
 ├── .mcp.json             # MCP server declaration pinning Farol.Mcp
 ├── hooks/
 │   └── hooks.json        # PostToolUse verification hook for C# and VB.NET
-└── skills/farol/
-    └── SKILL.md          # .NET Framework modernization playbook
+└── skills/
+    ├── modernize/SKILL.md        # .NET Framework to modern .NET
+    ├── maintain-legacy/SKILL.md  # changing code that stays on .NET Framework
+    └── refactor/SKILL.md         # refactorings through Farol's write path
 ```
 
 ### Installation
@@ -55,12 +57,14 @@ A second entry does the same for `Edit(**/*.vb)`.
 - **When No Solution Can Be Picked**: Claude Code never shows an agent a hook's error, so Farol's first answer in a server process says, as added context, that it cannot tell which solution the file belongs to and how to name one (`dotnet_workspace` with `action='load'` and `workspace` set to the solution). Later answers are `{}`.
 - **During a Load (AC-48, AC-49)**: the hook waits for the load only until it has run for `Farol:HookLoadWaitSeconds` (default 20 s) since its start, so later edits during the same load are not held. If the load is still running then, the answer is added context saying the edit is checked once the load is done, in the answer to the next edit. The edit is kept out of the load's baseline, so the first check after the load lists all of the file's errors and warnings as new.
 
-### The Modernization Skill (`SKILL.md`)
-Claude Code automatically activates the `farol` skill when tasked with modernizing legacy .NET Framework applications. It instructs the agent to execute tools in the proper sequence:
-1. `dotnet_legacy_inventory` to map legacy technologies and hotspots.
-2. `dotnet_portability` to evaluate missing and obsolete APIs against `net10.0`.
-3. `dotnet_config_inspect` to review `web.config` settings with masked secrets.
-4. `dotnet_migration_plan` to generate bottom-up architectural tasks.
+### The Skills (0.3.0)
+Until 0.2.0 the plugin had one skill, `farol`. Since 0.3.0 it has three, by job:
+
+- `modernize`: inventory, portability, configuration, the migration plan and conversions.
+- `maintain-legacy`: changes to code that stays on .NET Framework.
+- `refactor`: renames, signatures, moves and extractions through Farol, checked after each step.
+
+The server serves the same files to every client, as resources `farol://skills/<name>` and as the prompts `skill_modernize`, `skill_maintain_legacy` and `skill_refactor`. Visual Studio, VS Code and Antigravity get them without the plugin ([Tools layer, section 5](07-Tools-Layer-and-MCP-Contract)).
 
 ---
 
@@ -77,7 +81,7 @@ Add Farol to `.mcp.json` next to your solution (or globally in `%USERPROFILE%\.m
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.3.0", "--yes"]
     }
   }
 }
@@ -98,7 +102,7 @@ Because Antigravity may launch MCP servers from its own installation directory r
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
+      "args": ["dnx", "Farol.Mcp@0.3.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
     }
   }
 }
@@ -120,7 +124,7 @@ Configure Farol in `.vscode/mcp.json` within your workspace:
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.2.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.3.0", "--yes"]
     }
   }
 }
@@ -141,11 +145,11 @@ Farol is packaged as a framework-dependent .NET tool and published to nuget.org:
 #### On-Demand Execution via `dnx` (Recommended)
 Requires .NET 10 SDK:
 ```bash
-dotnet dnx Farol.Mcp@0.2.0 --yes
+dotnet dnx Farol.Mcp@0.3.0 --yes
 ```
 Pass Farol-specific arguments after `--`:
 ```bash
-dotnet dnx Farol.Mcp@0.2.0 --yes -- --read-only --offline
+dotnet dnx Farol.Mcp@0.3.0 --yes -- --read-only --offline
 ```
 
 #### Global .NET Tool Installation

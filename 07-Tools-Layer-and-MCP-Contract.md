@@ -1,6 +1,6 @@
 # Layer: Farol.Tools & MCP Contract
 
-`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 23 MCP tools and 4 MCP prompts, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
+`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 23 MCP tools, 7 MCP prompts and 3 skill resources, runs four tools as MCP tasks, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
 
 ---
 
@@ -237,7 +237,7 @@ Generates a structured, dependency-ordered modernization strategy.
 
 ## 4. MCP Prompts Reference
 
-Farol serves 4 high-level MCP prompts that clients expose as slash commands:
+Farol serves 7 MCP prompts that clients expose as slash commands: the four below, and since 0.3.0 the three skills (section 5).
 
 1. **`explore`** (`Explore a .NET solution`):
    Guides the agent to map the solution using `dotnet_overview`, search declarations using `dotnet_find_symbols`, inspect signatures via `dotnet_symbol`, and trace references via `dotnet_find_references` and `dotnet_call_hierarchy`.
@@ -247,3 +247,37 @@ Farol serves 4 high-level MCP prompts that clients expose as slash commands:
    Audits current package usage via `dotnet_packages`, compares API surfaces between current and target versions using `dotnet_package_api`, highlights breaking changes, and verifies the upgrade with `dotnet_check` and `dotnet_test`.
 4. **`modernize`** (`Plan a .NET Framework modernization`):
    Executes the full modernization playbook: `dotnet_legacy_inventory`, `dotnet_portability`, `dotnet_config_inspect`, and `dotnet_migration_plan`.
+
+---
+
+## 5. Skills: Resources and Prompts (0.3.0)
+
+The playbook is three skills. Each is one file, `plugins/farol/skills/<name>/SKILL.md`, embedded in `Farol.Tools`, so every client gets the same text as the Claude Code plugin:
+
+| Skill | For | Resource | Prompt |
+|---|---|---|---|
+| `modernize` | Moving .NET Framework code to modern .NET: inventory, portability, configuration, the plan, conversions | `farol://skills/modernize` | `skill_modernize` |
+| `maintain-legacy` | Changing .NET Framework code that stays there: WebForms, WCF, packages.config, VB | `farol://skills/maintain-legacy` | `skill_maintain_legacy` |
+| `refactor` | Renames, signatures, moves and extractions through Farol's write path, checked after each step | `farol://skills/refactor` | `skill_refactor` |
+
+A resource is the file byte for byte (`text/markdown`, front matter included). A prompt is its body without the front matter. The server instructions point agents at them.
+
+---
+
+## 6. MCP Tasks (0.3.0)
+
+`dotnet_build`, `dotnet_test`, `dotnet_workspace` and `dotnet_convert_project` declare `execution.taskSupport: "optional"` (MCP specification 2025-11-25). A client that sends `task` with the `tools/call` gets a `CreateTaskResult` at once, while the tool keeps running:
+
+- `tasks/get` reads the status (`working`, `completed`, `failed`, `cancelled`) and the status message, which is the tool's last progress message. `notifications/tasks/status` reports changes, at most one per second.
+- `tasks/result` returns the result a synchronous call would have returned. `tasks/list` pages the session's tasks, newest first.
+- `tasks/cancel` stops the work. A build or test stops with its process tree; a convert puts back every file it wrote and reloads.
+- A call refused by its checks (arguments, `--read-only`, a workspace another task is building) gets its synchronous answer and no task. While a build, test or convert task holds a workspace, another build or test of it is refused with `conflict` naming the task.
+- Ended tasks stay in memory for `Farol:TaskRetentionMinutes` (default 60, from 1 to 1440) or the client's shorter `ttl`, at most 100 per session. `Farol:Tasks=false` turns tasks off.
+
+Implementation: the C# SDK 2.4.0 has no task types, so `Infrastructure/Tasks` builds them on the SDK's message filters:
+
+- An incoming filter runs the call under a request id of its own (`farol-task-<id>`), with the task's cancellation.
+- An outgoing filter keeps that call's response for `tasks/result` and turns its progress into status messages. It also adds the `tasks` capability and each tool's `execution` to the server's answers.
+- A tool tells the filter it accepted the call (`TaskCall.Admit`) after its checks. That is when the client gets the task.
+
+Clients: Claude Code 2.1.312 speaks MCP 2026-07-28 and uses that revision's tasks extension (`io.modelcontextprotocol/tasks`), which replaces these tasks. So it calls the four tools synchronously, as before. Support for the extension is deferred ([spec 003](https://github.com/yuriafp/Farol/blob/main/docs/specs/003-phase-3.md)).
