@@ -280,4 +280,20 @@ Implementation: the C# SDK 2.4.0 has no task types, so `Infrastructure/Tasks` bu
 - An outgoing filter keeps that call's response for `tasks/result` and turns its progress into status messages. It also adds the `tasks` capability and each tool's `execution` to the server's answers.
 - A tool tells the filter it accepted the call (`TaskCall.Admit`) after its checks. That is when the client gets the task.
 
-Clients: Claude Code 2.1.312 speaks MCP 2026-07-28 and uses that revision's tasks extension (`io.modelcontextprotocol/tasks`), which replaces these tasks. So it calls the four tools synchronously, as before. Support for the extension is deferred ([spec 003](https://github.com/yuriafp/Farol/blob/main/docs/specs/003-phase-3.md)).
+Since 0.4.0 Farol also serves the tasks extension of MCP 2026-07-28 (section 7). Claude Code 2.1.336 speaks 2026-07-28 and declares the extension when it connects, but not on `tools/call`, so it still gets the four tools' answers synchronously.
+
+---
+
+## 7. The Tasks Extension of MCP 2026-07-28 (0.4.0)
+
+MCP 2026-07-28 replaced the 2025-11-25 tasks with an extension, `io.modelcontextprotocol/tasks` ([spec 004](https://github.com/yuriafp/Farol/blob/main/docs/specs/004-tasks-extension.md)). Farol serves both forms, chosen by the protocol version in the request's `_meta`:
+
+- `server/discover` announces the extension in `capabilities.extensions`. A client declares it on each request, in `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`.
+- The server decides when a call becomes a task. A call of the four tools that declares the extension runs synchronously; if it outlasts `Farol:TaskAfterSeconds` (default 2 s, from 0 to 3600, counted from the call's admission), the answer is a flat `CreateTaskResult` (`resultType: "task"`, `taskId`, `status`, `ttlMs`, `pollIntervalMs`). Once the switch is decided, the answer is always the task.
+- `tasks/get` returns the task with the result (`completed`) or the error (`failed`) inline once it ends; a result with `isError` counts as `completed`. `tasks/cancel` and `tasks/update` answer with an empty acknowledgement.
+- `tasks/result` and `tasks/list` answer -32601. A task method without the declaration answers -32021 with the capability it needs; an unknown or expired id, or one of the other form, answers -32602.
+- `subscriptions/listen` with `notifications.taskIds` subscribes to `notifications/tasks`, sent with the full task at each status change and at most once per second while it works. No `notifications/progress` goes out for an extension task.
+- A `notifications/cancelled` for the original request stops a call that has not become a task, with no answer; after the switch, the client cancels with `tasks/cancel`.
+- The workspace claim moves from the synchronous call to the task at the switch. A build or test that waits behind another reports "waiting for another build or test run" in its progress, and an extension call is refused before admission while a task holds the workspace.
+
+Implementation: the same message filters as section 6 serve the extension; a task records its form, so an id of one form is unknown to the other's methods.

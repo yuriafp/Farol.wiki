@@ -44,7 +44,7 @@ Claude Code 2.1.312 speaks MCP **2026-07-28**, where tasks are an extension (`io
 - the result comes inline in `tasks/get`;
 - `tasks/result` and `tasks/list` no longer exist.
 
-Claude Code declares that extension. It does not use the 2025-11-25 tasks Farol serves, so it calls the four tools synchronously, exactly as before. No client in hand at the release used 2025-11-25 tasks, so the protocol is covered by an end-to-end test over the host's stdio instead. Support for the 2026-07-28 extension is deferred to a later spec.
+Claude Code declares that extension. It does not use the 2025-11-25 tasks Farol serves, so it calls the four tools synchronously, exactly as before. No client in hand at the release used 2025-11-25 tasks, so the protocol is covered by an end-to-end test over the host's stdio instead. Farol 0.4.0 added the 2026-07-28 extension ([spec 004](https://github.com/yuriafp/Farol/blob/main/docs/specs/004-tasks-extension.md); [Tools Layer, section 7](07-Tools-Layer-and-MCP-Contract)).
 
 ---
 

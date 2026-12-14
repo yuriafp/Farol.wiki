@@ -26,8 +26,9 @@ AC-35 of [Spec 001](https://github.com/yuriafp/Farol/blob/main/docs/specs/001-mv
 | **Edit Verification** | `dotnet_check` after an edit, the way the plugin's hook calls it: bodies, new members, a changed interface signature | **p95 < 2 s** | **1.34 s or less** |
 | **Peak Memory** | Peak working set of the Farol process | **< 3 GB** | **1.33 GB or less** |
 | **Check with Analyzers** (AC-59, 0.2.0) | `dotnet_check` with `analyzers=true` after the same edits (the first one untimed, since analyzers load once per session) | **p95 < 4 s** | **2.05 s** (Umbraco), **1.02 s** (DNN) |
-| **Task Created** (spec 003, 0.3.0) | A `tools/call` with `task` until the task comes back: ten `dotnet_workspace` status tasks and three `dotnet_build` tasks, each cancelled after five reads | **p95 < 200 ms** | **11 ms** (Umbraco), **8 ms** (DNN) |
-| **`tasks/get`** (spec 003, 0.3.0) | Every read of those tasks | **p95 < 50 ms** | **24 ms** (Umbraco), **13 ms** (DNN) |
+| **Task Created** (specs 003 and 004, 0.4.0) | A `dotnet_build` that declares the 2026-07-28 tasks extension, on a server at the default threshold (2 s), until its task comes back, timed beyond the threshold: three build tasks, each cancelled after ten reads | **p95 < 200 ms** | **22 ms** (Umbraco), **41 ms** (DNN) |
+| **`tasks/get`** (specs 003 and 004, 0.4.0) | Every read of those tasks | **p95 < 50 ms** | **16 ms** (Umbraco), **28 ms** (DNN) |
+| **Short Call under the Extension** (spec 004, 0.4.0) | Twenty `dotnet_workspace` status calls, each sent with and without the extension declared; the extra time of the first | **p95 < 50 ms** | **10 ms** (Umbraco), **0 ms** (DNN) |
 | **Start to First Answer** (AC-53, 0.2.0) | Five new servers on the indexed workspace, each timed from process start to its first `dotnet_find_symbols` answer, which must come from the index | **p95 < 2 s** | **957 ms** (Umbraco), **720 ms** (DNN) |
 
 At 0.2.0 (2026-11-30), the Phase 1 measures on Umbraco / DNN were: symbol queries 32 / 25 ms, references 188 / 250 ms, edit check 948 / 529 ms, peak memory 2.04 / 1.52 GB (the persistent index and the analyzers' shared analyses raised memory, still under the target).
