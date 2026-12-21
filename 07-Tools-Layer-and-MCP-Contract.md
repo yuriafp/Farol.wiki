@@ -152,7 +152,7 @@ Each tool previews a unified diff and writes nothing; `apply=true` writes it ato
 
 #### `dotnet_extract_method`
 - **Inputs**: `path`, `startLine`, `endLine`, `name`, `apply`.
-- **Effect**: Whole statements into a new method, through Roslyn's extract method, in C# and VB.
+- **Effect**: An expression or whole statements into a new method, through Roslyn's extract method, in C# and VB. Since 0.5.0 the code is given as `text`, found with flexible whitespace (a line range of whole statements still works); a text that occurs more than once is refused with its lines, and `startLine` picks one.
 
 #### `dotnet_convert_project`
 - **Inputs**: `project`, `kind` (`sdk_style` | `package_reference`), `apply`.

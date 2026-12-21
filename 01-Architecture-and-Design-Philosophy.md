@@ -165,7 +165,7 @@ Because the line number is intentionally excluded from the fingerprint, adding o
 
 ## 6. Remote-Ready Architecture
 
-Although Farol operates primarily over stdio in the MVP, every layer is designed for seamless transition to remote, multi-tenant HTTP gateways (Phase 3):
+Farol speaks MCP over stdio only: the client starts it on the same machine. No HTTP transport is planned in a spec yet. Every layer is designed so that one can be added without rewriting the engine:
 
 - **Explicit Workspace Parameter**: Every tool accepts an optional `workspace` parameter. In HTTP requests, this parameter is mirrored into the `Mcp-Param-Workspace` header. Without it, a call about a file in a root that holds no single solution uses the workspace in use that holds the file, else the solution nearest above it (AC-44).
 - **Zero Session Affinity**: No mutable state is stored in the MCP protocol session. A future gateway can route incoming requests across a pool of Farol worker instances by forwarding the target workspace path.

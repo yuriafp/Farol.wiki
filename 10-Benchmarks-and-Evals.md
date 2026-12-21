@@ -111,6 +111,20 @@ Spec 003 asked for the Farol arm without the plugin next to the plugin round (AC
 
 Without the plugin, these tasks went just as well. No run read a skill in either arm. On these tasks, the tool choice came from the server instructions and the tool descriptions, which both arms see.
 
+### The refactoring set: Claude Haiku 5.5 ([report](https://github.com/yuriafp/Farol/blob/main/evals/results/2026-12-18-refactoring-set-haiku.md))
+
+Spec 005 (0.5.0) asked whether the agent chooses the refactoring tools on harder tasks. I wrote 17 candidates on DNN Platform, Umbraco and eShop, each made for one tool. A calibration round picked 10, at least two per tool, by the grep + build arm's failures, then by its tokens. Each task ran 3 times per arm, 60 valid runs of 60.
+
+| | Farol | grep + build |
+|---|---:|---:|
+| Success rate | 100% (30/30) | 93% (28/30) |
+| Tokens per task | 394k | 659k (Farol −40%) |
+| Turns per task | 12.3 | 23.4 |
+
+- **Chosen in every run:** rename and move, in all the tasks made for them, and the signature change of a Visual Basic method called from C# and VB.
+- **Never chosen:** extract method, in 9 runs on three tasks, although it now takes the code as text. The same goes for two signature changes whose callers one grep finds. There, the agent reads, edits and builds by hand.
+- **The 2026-11-30 tasks again:** the SDK-style conversion went from 1 of 3 to 2 of 3 runs, and the change-signature task from 1 of 3 to 3 of 3.
+
 ---
 
 ## 5. The Compiler Oracle Methodology (`oracle.ps1`)
