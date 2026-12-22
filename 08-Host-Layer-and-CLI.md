@@ -77,7 +77,7 @@ When an MCP client connects, Farol transmits a compact instruction block (`Serve
 - **Guidance Highlights**:
   - Directs agents to use `dotnet_find_references`, `dotnet_call_hierarchy`, and `dotnet_hierarchy` instead of `grep`.
   - Recommends one `dotnet_check` when edits are done: the errors they introduced, dependent projects included, in seconds rather than a build.
-  - Explains symbol formats (`Name`, `Type.Member`, an id from a result, `path:line`) and that paths are relative to the root, as responses write them, or to the workspace's folder.
+  - Explains symbol formats (`Name`, `Type.Member`, an id from a result, `path:line` or, since 0.6.0, `path:code`) and that paths are relative to the root, as responses write them, or to the workspace's folder.
 - **Dynamic Policy Annotations**: When started with `--read-only` or `--offline`, Farol appends short policy notices explaining that write operations or network calls are disabled.
 
 ---

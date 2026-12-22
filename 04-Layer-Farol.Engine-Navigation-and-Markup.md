@@ -36,6 +36,10 @@ Tools like `dotnet_symbol`, `dotnet_find_references`, and `dotnet_hierarchy` acc
 2. **Dotted Name**: `Legacy.Core.Orders.OrderCalculator.GetTotal`
 3. **Documentation Comment ID**: `M:Legacy.Core.Orders.OrderCalculator.GetTotal(System.Int32)`
 4. **File Location (`path:line`)**: `Legacy.Core/Orders/OrderCalculator.cs:14`. In a root that holds no single solution, a call without `workspace` also uses this file to pick the workspace (AC-44; `SymbolLocator.LocationPath` extracts the path).
+5. **Code in a File (`path:code`, 0.6.0)**: `Legacy.Core/Orders/OrderCalculator.cs:GetTotal(int orderId)`: code copied from a C# or VB file, starting with the symbol's name and occurring once in it. Text that is missing, repeated, or inside a comment or a string is refused with the reason.
+
+### Names Only a Source Generator Declares (0.6.0)
+When neither the source nor an exact reference declares the name, `SymbolLocator` looks in what the source generators write. The refactorings refuse to change such a symbol, since the generator would write it again.
 
 ### Normalization of Roslyn 5.x Return Type Suffixes
 In Roslyn 5.x, method documentation comment IDs append `~ReturnType` suffixes (e.g. `M:MyClass.MyMethod~System.Int32`). Farol normalizes IDs to the standard ECMA-334 format (retaining the tilde only for user-defined conversion operators), while accepting both forms seamlessly on input.

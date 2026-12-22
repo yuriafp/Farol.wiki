@@ -31,9 +31,11 @@ AC-35 of [Spec 001](https://github.com/yuriafp/Farol/blob/main/docs/specs/001-mv
 | **Short Call under the Extension** (spec 004, 0.4.0) | Twenty `dotnet_workspace` status calls, each sent with and without the extension declared; the extra time of the first | **p95 < 50 ms** | **10 ms** (Umbraco), **0 ms** (DNN) |
 | **Start to First Answer** (AC-53, 0.2.0) | Five new servers on the indexed workspace, each timed from process start to its first `dotnet_find_symbols` answer, which must come from the index | **p95 < 2 s** | **957 ms** (Umbraco), **720 ms** (DNN) |
 
+Spec 006 (0.6.0) added **`dotnet_rename` previews on a warm server**, with a target of p95 < 5 s. DNN Platform meets it in four of five runs (3.85 s in the last). **Umbraco misses it**, at 5.4 to 7.6 s, most of it in Roslyn's own rename; the workflow reports the miss and fails only from 9 s.
+
 At 0.2.0 (2026-11-30), the Phase 1 measures on Umbraco / DNN were: symbol queries 32 / 25 ms, references 188 / 250 ms, edit check 948 / 529 ms, peak memory 2.04 / 1.52 GB (the persistent index and the analyzers' shared analyses raised memory, still under the target).
 
-*First measured at 0.1.0-alpha.1 ([release notes](https://github.com/yuriafp/Farol/releases/tag/v0.1.0-alpha.1)). The workflow ([`.github/workflows/benchmarks.yml`](https://github.com/yuriafp/Farol/blob/main/.github/workflows/benchmarks.yml)) runs on every push to `main` that touches `src/`, `benchmarks/`, `Directory.Packages.props` or `Directory.Build.props` (a dependency update, such as Roslyn's, can move the timings), every Monday, and on demand, and fails when a target is missed.*
+*First measured at 0.1.0-alpha.1 ([release notes](https://github.com/yuriafp/Farol/releases/tag/v0.1.0-alpha.1)). The workflow ([`.github/workflows/benchmarks.yml`](https://github.com/yuriafp/Farol/blob/main/.github/workflows/benchmarks.yml)) runs on every push to `main` that touches `src/`, `benchmarks/`, `Directory.Packages.props` or `Directory.Build.props` (a dependency update, such as Roslyn's, can move the timings), every Monday, and on demand, and fails when a target is missed, other than that known one within its limit.*
 
 ---
 

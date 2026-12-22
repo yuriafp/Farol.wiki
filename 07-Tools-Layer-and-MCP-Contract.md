@@ -39,7 +39,8 @@ Reports the status of the loaded solution, lists projects that failed to load, i
 - **Inputs**:
   - `action` (*string*, optional): `status` (default: report without waiting, starting a background load if needed), `load` (wait until loaded), `reload` (discard and load again).
   - `workspace` (*string*, optional): Path to solution or project file.
-- **Output**: While a load runs, the status says that the other `dotnet_*` tools wait for it, how long the load has run, and how long the last load of that workspace in this server took (AC-45). Load issues include analyzers that could not be copied, taken from another SDK, or built for a newer compiler (AC-46, AC-47).
+  - `offset` (*int*, optional, 0.6.0): For the rest of the load issues.
+- **Output**: While a load runs, the status says that the other `dotnet_*` tools wait for it, how long the load has run, and how long the last load of that workspace in this server took (AC-45). Load issues include analyzers that could not be copied, taken from another SDK, or built for a newer compiler (AC-46, AC-47). Issues that do not fit are grouped by message, with counts and example projects.
 - **Annotations**: `readOnlyHint: true`
 
 #### `dotnet_overview`
@@ -66,7 +67,7 @@ Finds symbol declarations across the solution using fast parallel matching.
 #### `dotnet_symbol`
 Inspects a specific symbol's signature, documentation comments, and implementation source.
 - **Inputs**:
-  - `symbol` (*string*, required): Symbol name, dotted name, documentation comment ID, or `path:line`.
+  - `symbol` (*string*, required): Symbol name, dotted name, documentation comment ID, `path:line`, or `path:code` (0.6.0; every tool that takes a symbol does).
   - `include` (*string*, optional): comma-separated: `signature` (always), `docs`, `source`; default `signature,docs`.
   - `workspace` (*string*, optional): Target workspace path.
 - **Output**: Full signature, XML documentation summary, originating project/package, and source from the workspace, or decompiled with `ICSharpCode.Decompiler` for an external member; an external type returns a skeleton of its member signatures. Ambiguous queries return candidate lists (`AC-9`).
@@ -125,7 +126,8 @@ Evaluates compiler diagnostics introduced by agent edits, suppressing pre-existi
 Surfaces Visual Studio lightbulb quick-fixes and refactorings.
 - **Inputs**:
   - `path` (*string*, required): File path relative to the root, as responses write paths.
-  - `line` (*int*, required): 1-indexed line number.
+  - `text` (*string*, optional, 0.6.0): The code as the file writes it, instead of `line` and `column`; `startLine` picks one of several matches.
+  - `line` (*int*): 1-indexed line number; required without `text`.
   - `column` (*int*, optional): 1-indexed column number.
   - `diagnosticId` (*string*, optional): Specific compiler error ID (e.g. `CS0246`).
   - `action` (*string*, optional): Action number or title to preview or apply.
@@ -136,14 +138,14 @@ Surfaces Visual Studio lightbulb quick-fixes and refactorings.
 
 ### Refactoring Toolset
 
-Each tool previews a unified diff and writes nothing; `apply=true` writes it atomically (refused under `--read-only`, and with `conflict` when a file changed since the preview) and returns a fresh `dotnet_check`. Details in [Phase 2](11-Phase-2-Refactorings-Analyzers-Loaders-and-Index).
+Each tool previews a unified diff and writes nothing; `apply=true` writes it atomically (refused under `--read-only`, and with `conflict` when a file changed since the preview) and returns a fresh `dotnet_check`. Since 0.6.0 a preview that does not fit opens with the files it changes and their changed lines, then pages through the diff by whole files with `offset`; `apply=true` writes all of it either way. Code a source generator writes is left to the generator, which writes it again. Details in [Phase 2](11-Phase-2-Refactorings-Analyzers-Loaders-and-Index).
 
 #### `dotnet_rename`
 - **Inputs**: `symbol`, `newName`, `renameFile` (*bool*, optional), `apply`.
 - **Effect**: Renames a type, member, parameter or local in every C# and VB file and in WebForms and XAML markup, with the file named after a type. Refuses a name that clashes or would rebind a reference.
 
 #### `dotnet_change_signature`
-- **Inputs**: `symbol`, `parameters` (the new list: existing parameters by name in their new order, new ones with a type and the value callers pass; a parameter left out is removed), `apply`.
+- **Inputs**: `symbol`, `parameters` (the new list: existing parameters by name in their new order, new ones with a type and the value callers pass; a parameter left out is removed; since 0.6.0 a new one can carry a `doc` for its `<param>`), `apply`.
 - **Effect**: Updates the declaration, overrides, implementations and every call site in C# and VB.
 
 #### `dotnet_move_type`

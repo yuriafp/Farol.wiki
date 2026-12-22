@@ -86,6 +86,8 @@ flowchart TD
     Reach -- "ImpactReach.Dependents" --> Dependents["Re-check project + dependent projects (Cross-language)"]
 ```
 
+Since 0.6.0 a check also runs the source generators of the projects an edit touches again: it reports errors in what they write now, and when the declarations they write have changed, it checks their project and its dependents whole.
+
 1. **Syntax-Only Declaration Comparison (`DeclarationShape`)**:
    Compares the AST declaration shapes before and after the edit. If method bodies or property getters/setters changed but class headers, method signatures, return types, and field declarations remained identical, Farol re-checks **only the edited file**.
 2. **Selective Reach Analysis (`EditImpact`)**:

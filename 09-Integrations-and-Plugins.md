@@ -81,7 +81,7 @@ Add Farol to `.mcp.json` next to your solution (or globally in `%USERPROFILE%\.m
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.5.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.6.0", "--yes"]
     }
   }
 }
@@ -102,7 +102,7 @@ Because Antigravity may launch MCP servers from its own installation directory r
   "mcpServers": {
     "farol": {
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.5.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
+      "args": ["dnx", "Farol.Mcp@0.6.0", "--yes", "--", "--Farol:TrustedPaths:0", "C:/Users/<you>/source/repos"]
     }
   }
 }
@@ -124,7 +124,7 @@ Configure Farol in `.vscode/mcp.json` within your workspace:
     "farol": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["dnx", "Farol.Mcp@0.5.0", "--yes"]
+      "args": ["dnx", "Farol.Mcp@0.6.0", "--yes"]
     }
   }
 }
@@ -145,11 +145,11 @@ Farol is packaged as a framework-dependent .NET tool and published to nuget.org:
 #### On-Demand Execution via `dnx` (Recommended)
 Requires .NET 10 SDK:
 ```bash
-dotnet dnx Farol.Mcp@0.5.0 --yes
+dotnet dnx Farol.Mcp@0.6.0 --yes
 ```
 Pass Farol-specific arguments after `--`:
 ```bash
-dotnet dnx Farol.Mcp@0.5.0 --yes -- --read-only --offline
+dotnet dnx Farol.Mcp@0.6.0 --yes -- --read-only --offline
 ```
 
 #### Global .NET Tool Installation
