@@ -18,7 +18,7 @@ tasks/cancel {taskId}                             -> {status: "cancelled"}   (th
 tasks/result {taskId}                             -> the result a synchronous call returns
 ```
 
-Four tools support tasks:
+Four tools support tasks (0.7.0 added `dotnet_upgrade_package`, which cancels as `dotnet_convert_project` does):
 
 | Tool | As a task |
 |---|---|
@@ -54,7 +54,7 @@ Up to 0.2.0 the playbook was one `farol` skill, shipped only in the Claude Code 
 
 - **`modernize`**: from .NET Framework to modern .NET: inventory, portability, `web.config`, the migration plan, then `dotnet_convert_project`, checked step by step.
 - **`maintain-legacy`**: changing code that stays on .NET Framework (WebForms, WCF, packages.config, VB) without breaking its build.
-- **`refactor`**: renames, signatures, moves and extractions through Farol's write path, then `dotnet_check` and the tests.
+- **`refactor`**: renames, signatures, moves, extractions and, since 0.7.0, inlining, new variables and parameters, interfaces and base classes through Farol's write path, then `dotnet_check` and the tests.
 
 There is one source, `plugins/farol/skills/<name>/SKILL.md`. The plugin loads it as a Claude Code skill, and the server embeds it and serves it two ways:
 

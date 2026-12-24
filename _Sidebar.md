@@ -13,7 +13,7 @@ Welcome to the official technical documentation for **Farol**, an open-source [M
 - [04. Layer: Farol.Engine — Navigation & Markup](04-Layer-Farol.Engine-Navigation-and-Markup) — Compiler-accurate navigation, symbol search, IOperation classification, WebForms & XAML indexers, decompilation
 - [05. Layer: Farol.Engine — Verification & Testing](05-Layer-Farol.Engine-Verification-and-Testing) — Diagnostic checks in about a second, baseline fingerprinting, edits during a load, edit impact analysis, Code Actions, build & test runners
 - [06. Layer: Farol.Engine — Legacy Modernization & Packages](06-Layer-Farol.Engine-Legacy-and-Packages) — Legacy inventory, config inspector, target surface portability, migration planner, NuGet API inspector
-- [07. Layer: Farol.Tools & MCP Contract](07-Tools-Layer-and-MCP-Contract) — Comprehensive reference for all 23 MCP tools, 7 prompts, the skill resources and MCP tasks
+- [07. Layer: Farol.Tools & MCP Contract](07-Tools-Layer-and-MCP-Contract) — Comprehensive reference for all 30 MCP tools, 7 prompts, the skill resources and MCP tasks
 - [08. Layer: Farol.Host & CLI](08-Host-Layer-and-CLI) — Stdio transport, stream isolation, configuration precedence, privacy-first usage telemetry
 - [09. Integrations & Plugins](09-Integrations-and-Plugins) — Claude Code plugin (hook & skill), Visual Studio 2026, Copilot, Antigravity, VS Code, NuGet distribution
 - [10. Benchmarks & Evals](10-Benchmarks-and-Evals) — Performance benchmarks (Umbraco & DNN Platform), evaluation suite and Phase 2 round, compiler oracle

@@ -59,11 +59,20 @@ A `path` argument also picks the workspace when the root holds no single solutio
 - Passwords, keys and tokens inside connection strings are replaced with `***`, keeping the rest readable.
 - App settings whose names look like credentials (password, secret, token, API or access key, credential, signature, connection string) are masked.
 - Machine keys (`<machineKey>`) are masked.
+- Since 0.7.0, so are the user and password in a URL, a `sig=` in a query string, and `Bearer` and `Basic` values. An error about malformed XML gives the position and never quotes the file.
 
 ### Modern JSON Mapping
 `ConfigInspector` automatically computes the equivalent modern `appsettings.json` representation:
 - Converts flat XML `<appSettings>` into nested JSON structures by splitting hierarchical keys (e.g. `Smtp:Server` maps to `{ "Smtp": { "Server": "..." } }`).
 - Translates `<connectionStrings>` into standard modern ASP.NET Core `ConnectionStrings` configuration objects.
+
+---
+
+### Writers (0.7.0)
+
+- `AppSettingsWriter` writes `appsettings.json` from a config file, and `appsettings.<Name>.json` from its transforms. Secrets are written empty.
+- `ApiReplacer` replaces the uses in its catalog (`ApiReplacements`) that keep their meaning, and lists the others.
+- `PackageUpgrade` (in `Packages`) changes a version where it is set, and the paths and binding redirects of a `packages.config` project.
 
 ---
 

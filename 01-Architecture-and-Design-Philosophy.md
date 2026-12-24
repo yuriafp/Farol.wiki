@@ -31,7 +31,7 @@ Farol follows a strict vertical layering model with unidirectional dependencies:
                            │ depends on
 ┌──────────────────────────▼─────────────────────────────┐
 │ Farol.Tools                                            │
-│ - 23 MCP Tools (organized across 7 feature toolsets)   │
+│ - 30 MCP Tools (organized across 7 feature toolsets)   │
 │ - 4 MCP Prompts (workflows as slash commands)          │
 │ - Parameter validation & tool guards                   │
 │ - Token budgeting & truncation management              │

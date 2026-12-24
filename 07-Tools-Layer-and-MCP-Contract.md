@@ -1,6 +1,6 @@
 # Layer: Farol.Tools & MCP Contract
 
-`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 23 MCP tools, 7 MCP prompts and 3 skill resources, runs four tools as MCP tasks, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
+`Farol.Tools` serves as the Model Context Protocol (MCP) interface layer. It defines and registers Farol's 30 MCP tools, 7 MCP prompts and 3 skill resources, runs five tools as MCP tasks, validates inputs, manages token budgets, and formats responses into dense, LLM-optimized compact text.
 
 ---
 
@@ -12,9 +12,9 @@
 - **Path Standards**: Paths in arguments and responses are relative to the root Farol runs in and use forward slashes (`/`). An argument may also be relative to the workspace's folder (AC-42); a response path outside the root, under `Farol:TrustedPaths`, is written in full.
 - **Tool Annotations**:
   - `readOnlyHint: true`: Tools that do not modify files or execute arbitrary code.
-  - `destructiveHint: true`: `dotnet_code_actions`, `dotnet_migration_plan` and `dotnet_convert_project` are annotated destructive because they can write (`apply=true`, `write=true`); a preview writes nothing. The four refactoring tools write only with `apply=true` and are neither read-only nor destructive.
+  - `destructiveHint: true`: `dotnet_code_actions`, `dotnet_migration_plan`, `dotnet_convert_project` and `dotnet_upgrade_package` are annotated destructive because they can write (`apply=true`, `write=true`); a preview writes nothing. The refactoring tools, `dotnet_appsettings` and `dotnet_replace_api` write only with `apply=true` and are neither read-only nor destructive.
 - **Structured Output**: Every tool declares an `outputSchema` and returns `structuredContent` built from the same results as its text. Schemas are part of the `mcp-surface.json` snapshot: adding a field is compatible, removing or renaming one needs a new major version.
-  - `openWorldHint: true`: Tools that query external feeds (`packages`, `package_api`).
+  - `openWorldHint: true`: Tools that reach the package feeds (`packages`, `package_api`, `upgrade_package`, and `convert_project`, which restores).
   - `dotnet_build` and `dotnet_test` are neither read-only nor destructive: they run the build and tests, and are refused under `--read-only`.
 
 ---
@@ -156,9 +156,25 @@ Each tool previews a unified diff and writes nothing; `apply=true` writes it ato
 - **Inputs**: `path`, `startLine`, `endLine`, `name`, `apply`.
 - **Effect**: An expression or whole statements into a new method, through Roslyn's extract method, in C# and VB. Since 0.5.0 the code is given as `text`, found with flexible whitespace (a line range of whole statements still works); a text that occurs more than once is refused with its lines, and `startLine` picks one.
 
+#### `dotnet_inline_method` (0.7.0)
+- **Inputs**: `symbol`, `callSite` (*string*, optional: the one call to inline), `apply`.
+- **Effect**: Replaces every call of a method with its body and removes it, or replaces one call, in C# and VB. The body is one expression or statement, and the calls are in the method's own type. A call Farol can tell would do something else is refused; one it cannot be sure of gets a note.
+
+#### `dotnet_introduce` (0.7.0)
+- **Inputs**: `kind` (`variable` | `parameter`), `path`, `text` (the expression), `name`, `startLine` (picks one of several matches), `allOccurrences`, `overload`, `apply`.
+- **Effect**: Puts an expression in a local variable, or makes it a parameter every caller passes; `overload=true` keeps the old signature as an overload.
+
+#### `dotnet_extract_interface` (0.7.0)
+- **Inputs**: `type`, `name`, `members` (*string*, optional; default: every public instance member), `apply`.
+- **Effect**: Writes the interface to a new file next to the type and implements it, in C# and VB.
+
+#### `dotnet_pull_members_up` (0.7.0)
+- **Inputs**: `members`, `to` (a base class or interface the type has) or `newBaseClass`, `abstract`, `apply`.
+- **Effect**: Moves C# members to a base class, or declares them in an interface; `abstract=true` leaves the code in the type. Refused when a type below the base would not compile or code would bind to other members.
+
 #### `dotnet_convert_project`
-- **Inputs**: `project`, `kind` (`sdk_style` | `package_reference`), `apply`.
-- **Effect**: Changes the project file's format, not what it builds; with `apply=true` it restores, reloads and compares files, references, packages and errors before and after.
+- **Inputs**: `project`, `kind` (`sdk_style` | `package_reference` | since 0.7.0 `target`), `targetFramework` (with `kind=target`, for example `net48;net10.0`; default: the migration plan's), `apply`.
+- **Effect**: `target` sets an SDK-style project's target frameworks and lists the new errors by framework. The other kinds change the project file's format, not what it builds; with `apply=true` it restores, reloads and compares files, references, packages and errors before and after.
 - **Annotations**: `destructiveHint: true`
 
 ### Build & Test Toolset
@@ -202,6 +218,12 @@ Extracts the verified public API surface and XML documentation of an exact packa
   - `targetFramework` (*string*, optional): Target framework folder to inspect.
 - **Annotations**: `openWorldHint: true`
 
+#### `dotnet_upgrade_package` (0.7.0)
+Changes a package's version where it is set: the project file, `Directory.Packages.props`, a property either uses, or `packages.config` with the classic project's paths and binding redirects.
+- **Inputs**: `package`, `version` (*string*, optional; default: the newest stable version every target framework accepts), `project` (*string*, optional), `apply`.
+- **Output**: The diff and the package's API that the code uses and the new version removed, changed or made obsolete; with `apply=true` it restores, reloads and lists the new errors.
+- **Annotations**: `destructiveHint: true`, `openWorldHint: true`
+
 ---
 
 ### Legacy Modernization Toolset
@@ -219,6 +241,16 @@ Inspects XML configuration files (`web.config`, `app.config`) with credentials m
   - `path` (*string*, optional): Path to configuration file. If omitted, lists all configuration files.
 - **Output**: App settings, connection strings (passwords masked), WCF service models, and the modern `appsettings.json` structural mapping.
 - **Annotations**: `readOnlyHint: true`
+
+#### `dotnet_appsettings` (0.7.0)
+Writes the app settings and connection strings of a `web.config` or `app.config` to `appsettings.json`, and what its transforms set to `appsettings.<Name>.json`.
+- **Inputs**: `config`, `project` (*string*, optional: where the files go), `apply`.
+- **Output**: The diff, the secrets it left empty with their `dotnet user-secrets` commands, and the `ConfigurationManager` reads to replace. The config files never change.
+
+#### `dotnet_replace_api` (0.7.0)
+Replaces obsolete cryptography types (`SYSLIB0021`, `SYSLIB0023`) with factories .NET Framework and .NET both have.
+- **Inputs**: `scope` (*string*, optional), `entries` (*string*, optional: the catalog entries to apply), `apply`.
+- **Output**: The diff, and the uses it leaves with the reason.
 
 #### `dotnet_portability`
 Identifies .NET Framework APIs that are missing or obsolete on modern .NET targets.
@@ -246,7 +278,7 @@ Farol serves 7 MCP prompts that clients expose as slash commands: the four below
 2. **`verify_changes`** (`Verify my .NET edits`):
    Chains `dotnet_check` (scope `changed`) to verify new compiler errors, followed by `dotnet_build` for analyzer warnings, and `dotnet_test` with `affectedBy='changes'` to run affected unit tests.
 3. **`upgrade_package`** (`Upgrade a NuGet package`):
-   Audits current package usage via `dotnet_packages`, compares API surfaces between current and target versions using `dotnet_package_api`, highlights breaking changes, and verifies the upgrade with `dotnet_check` and `dotnet_test`.
+   Audits current package usage via `dotnet_packages`, previews and applies the new version with `dotnet_upgrade_package` (since 0.7.0), which lists the API it breaks, and verifies the upgrade with `dotnet_check` and `dotnet_test`.
 4. **`modernize`** (`Plan a .NET Framework modernization`):
    Executes the full modernization playbook: `dotnet_legacy_inventory`, `dotnet_portability`, `dotnet_config_inspect`, and `dotnet_migration_plan`.
 
@@ -260,7 +292,7 @@ The playbook is three skills. Each is one file, `plugins/farol/skills/<name>/SKI
 |---|---|---|---|
 | `modernize` | Moving .NET Framework code to modern .NET: inventory, portability, configuration, the plan, conversions | `farol://skills/modernize` | `skill_modernize` |
 | `maintain-legacy` | Changing .NET Framework code that stays there: WebForms, WCF, packages.config, VB | `farol://skills/maintain-legacy` | `skill_maintain_legacy` |
-| `refactor` | Renames, signatures, moves and extractions through Farol's write path, checked after each step | `farol://skills/refactor` | `skill_refactor` |
+| `refactor` | Renames, signatures, moves, extractions, inlining, new variables and parameters, interfaces and base classes through Farol's write path, checked after each step | `farol://skills/refactor` | `skill_refactor` |
 
 A resource is the file byte for byte (`text/markdown`, front matter included). A prompt is its body without the front matter. The server instructions point agents at them.
 
@@ -268,7 +300,7 @@ A resource is the file byte for byte (`text/markdown`, front matter included). A
 
 ## 6. MCP Tasks (0.3.0)
 
-`dotnet_build`, `dotnet_test`, `dotnet_workspace` and `dotnet_convert_project` declare `execution.taskSupport: "optional"` (MCP specification 2025-11-25). A client that sends `task` with the `tools/call` gets a `CreateTaskResult` at once, while the tool keeps running:
+`dotnet_build`, `dotnet_test`, `dotnet_workspace`, `dotnet_convert_project` and, since 0.7.0, `dotnet_upgrade_package` declare `execution.taskSupport: "optional"` (MCP specification 2025-11-25). A client that sends `task` with the `tools/call` gets a `CreateTaskResult` at once, while the tool keeps running:
 
 - `tasks/get` reads the status (`working`, `completed`, `failed`, `cancelled`) and the status message, which is the tool's last progress message. `notifications/tasks/status` reports changes, at most one per second.
 - `tasks/result` returns the result a synchronous call would have returned. `tasks/list` pages the session's tasks, newest first.
@@ -282,7 +314,7 @@ Implementation: the C# SDK 2.4.0 has no task types, so `Infrastructure/Tasks` bu
 - An outgoing filter keeps that call's response for `tasks/result` and turns its progress into status messages. It also adds the `tasks` capability and each tool's `execution` to the server's answers.
 - A tool tells the filter it accepted the call (`TaskCall.Admit`) after its checks. That is when the client gets the task.
 
-Since 0.4.0 Farol also serves the tasks extension of MCP 2026-07-28 (section 7). Claude Code 2.1.336 speaks 2026-07-28 and declares the extension when it connects, but not on `tools/call`, so it still gets the four tools' answers synchronously.
+Since 0.4.0 Farol also serves the tasks extension of MCP 2026-07-28 (section 7). Claude Code 2.1.336 speaks 2026-07-28 and declares the extension when it connects, but not on `tools/call`, so it still gets the five tools' answers synchronously.
 
 ---
 
@@ -291,7 +323,7 @@ Since 0.4.0 Farol also serves the tasks extension of MCP 2026-07-28 (section 7).
 MCP 2026-07-28 replaced the 2025-11-25 tasks with an extension, `io.modelcontextprotocol/tasks` ([spec 004](https://github.com/yuriafp/Farol/blob/main/docs/specs/004-tasks-extension.md)). Farol serves both forms, chosen by the protocol version in the request's `_meta`:
 
 - `server/discover` announces the extension in `capabilities.extensions`. A client declares it on each request, in `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`.
-- The server decides when a call becomes a task. A call of the four tools that declares the extension runs synchronously; if it outlasts `Farol:TaskAfterSeconds` (default 2 s, from 0 to 3600, counted from the call's admission), the answer is a flat `CreateTaskResult` (`resultType: "task"`, `taskId`, `status`, `ttlMs`, `pollIntervalMs`). Once the switch is decided, the answer is always the task.
+- The server decides when a call becomes a task. A call of one of the five tools that declares the extension runs synchronously; if it outlasts `Farol:TaskAfterSeconds` (default 2 s, from 0 to 3600, counted from the call's admission), the answer is a flat `CreateTaskResult` (`resultType: "task"`, `taskId`, `status`, `ttlMs`, `pollIntervalMs`). Once the switch is decided, the answer is always the task.
 - `tasks/get` returns the task with the result (`completed`) or the error (`failed`) inline once it ends; a result with `isError` counts as `completed`. `tasks/cancel` and `tasks/update` answer with an empty acknowledgement.
 - `tasks/result` and `tasks/list` answer -32601. A task method without the declaration answers -32021 with the capability it needs; an unknown or expired id, or one of the other form, answers -32602.
 - `subscriptions/listen` with `notifications.taskIds` subscribes to `notifications/tasks`, sent with the full task at each status change and at most once per second while it works. No `notifications/progress` goes out for an extension task.

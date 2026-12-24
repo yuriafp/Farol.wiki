@@ -73,7 +73,7 @@ Configuration settings cascade in the following order of precedence (highest to 
 
 When an MCP client connects, Farol transmits a compact instruction block (`ServerInstructions.Text`). Most agents add this text to their system prompt:
 
-- **Token Economy**: The instruction set is kept under **1,000 characters** (~250 tokens), avoiding prompt bloat.
+- **Token Economy**: The instruction set is kept under **2,048 characters** (~500 tokens), the most some clients read, avoiding prompt bloat.
 - **Guidance Highlights**:
   - Directs agents to use `dotnet_find_references`, `dotnet_call_hierarchy`, and `dotnet_hierarchy` instead of `grep`.
   - Recommends one `dotnet_check` when edits are done: the errors they introduced, dependent projects included, in seconds rather than a build.

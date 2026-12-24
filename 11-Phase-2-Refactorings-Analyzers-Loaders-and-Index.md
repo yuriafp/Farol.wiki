@@ -6,7 +6,7 @@ Farol 0.2.0 completes Phase 2 of the project ([spec 002](https://github.com/yuri
 
 ## 1. Refactorings Through One Write Path
 
-Five tools change code. All of them share the write path the lightbulb (`dotnet_code_actions`) already used:
+0.2.0 brought five tools that change code; the [tools page](07-Tools-Layer-and-MCP-Contract) has those later versions added. All of them share the write path the lightbulb (`dotnet_code_actions`) already used:
 
 1. **Preview first.** A call without `apply` returns a unified diff and writes nothing. The preview is recorded with the text of every file it touches.
 2. **Apply.** `apply=true` computes the change again, and refuses with `conflict` when a file changed since the preview. Writes are atomic, per file.
